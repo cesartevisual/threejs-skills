@@ -5,20 +5,18 @@ description: "Implement Three.js PBR materials, texture mapping, transparency, a
 
 # Materials and Textures
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
+Choose unlit, standard PBR or physical layers based on the surface. Check a neutral material under reference lighting before tuning product color. Account for the rendering cost of transmission and other physical layers.
 
-Identify whether the material needs unlit color, PBR lighting, or a specialized physical effect. Start with the least costly material that achieves the requested surface. Physical transmission, clearcoat, and other layers can increase rendering cost.
+- **Wrong colors or maps.** Set color space by texture meaning. Base color and emissive carry color. Normals, roughness, metalness and AO carry data. Preserve valid glTF settings and verify UV channels, wrapping, orientation and samplers. Trace tone mapping and postprocessing so display conversion happens once.
+- **Coverage and sorting.** Choose opaque, alpha test, supported hashed coverage or blending. Check representative overlaps, depth writes, facing and shadows. Draw ordering alone cannot fix intersecting blended surfaces.
+- **Variants.** Clone materials only where independent edits are needed. Keep immutable textures shared and dispose materials and textures according to their separate ownership. Distinguish value changes from shader-feature changes that require `needsUpdate`.
 
-Classify textures by meaning. Color textures such as base color and emissive use the appropriate color space; normal, roughness, metallic, AO, and other data maps remain non-color data. Preserve loader-assigned glTF settings unless evidence shows they are wrong. Match UV channels, wrapping, orientation, and sampler requirements to the installed revision.
+Check the installed revision and renderer before applying migration notes or changing materials.
 
-Reason in linear light and apply display conversion once. Trace renderer output, tone mapping, and postprocessing together before changing exposure to hide incorrect color configuration. Check a neutral material and reference lighting when matching product color.
+- **Model turns black after an upgrade.** Check the environment, direct lights and texture color spaces before editing materials. In r181, rough materials became brighter and indirect specular changed. r186 improved PBR energy conservation again. Compare with a same-revision reference under matched lighting before retuning assets.
+- **Color management.** r177 renamed `fromWorkingColorSpace()` to `workingToColorSpace()` and `toWorkingColorSpace()` to `colorSpaceToWorking()`. r187 removed the old aliases. Verify the installed `ColorManagement`, renderer and browser output before promising Display P3 or HDR. [Wide-gamut roadmap](https://github.com/mrdoob/three.js/issues/26479)
+- **Material APIs.** From r178, `MultiplyBlending` and `SubtractiveBlending` require `premultipliedAlpha = true`. r187 deprecated `iridescenceThicknessRange` in favor of `iridescenceThicknessMinimum` and `iridescenceThicknessMaximum`. On WebGPURenderer, use node materials for custom slots and consult threejs-webgpu.
 
-Choose opacity treatment deliberately: opaque, cutout/alpha test, hashed coverage where supported, or blended transparency. Blended transparency has sorting limitations; renderOrder cannot solve every intersecting-surface artifact. Evaluate depthWrite, face orientation, and shadow behavior on representative overlaps.
+Verify the requested change in neutral and final lighting, at oblique angles or intended mobile resolution as applicable.
 
-Changing a uniform-like value usually differs from changing a shader-defining feature; set material.needsUpdate when required by that feature. Clone only the material that needs independent edits and keep shared textures shared. Dispose owned materials and textures separately.
-
-Verify under neutral and final lighting, at oblique viewing angles, with overlapping transparent surfaces, and at the intended mobile texture resolution.
-
-## API reference
-
-Consult the [official documentation](https://threejs.org/docs/pages/Material.html) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+[Material API](https://threejs.org/docs/pages/Material.html.md) · [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide) · [r186 notes](https://github.com/mrdoob/three.js/releases/tag/r186) · [r187 notes](https://github.com/mrdoob/three.js/releases/tag/r187)

@@ -1,24 +1,24 @@
 ---
 name: threejs-assets
-description: "Load, validate, compress, cache, and release glTF models, textures, decoder assets, and user-supplied 3D files."
+description: "Load, validate, compress, cache, and release glTF models, textures, HDR environments, decoder assets, and user-supplied 3D files, including glTF-Transform optimization."
 ---
 
 # Asset Loading and Optimization
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
+Check the installed Three.js revision and inspect source format, units, dimensions, names, clips, textures, provenance and transfer size. Preserve source files and application identifiers. glTF uses meters. Check Blender's unit scale and applied transforms before export. See the [Blender scale discussion](https://discourse.threejs.org/t/scale-in-blender-and-three-js/93445).
 
-Inventory format, dimensions, units, animation clips, material features, texture sizes, provenance, and transfer size. Prefer a web-ready glTF/GLB pipeline when conversion is acceptable. Preserve source files and semantic names needed by application logic.
+- **Loading failures.** Match decoders to installed libraries and check responses under the deployed base path. Check `response.ok` on manual fetches. Pass `onError` to `load()` or catch `loadAsync()` failures. Revoke object URLs in `finally` after loading settles.
+- **Switching assets.** Expose loading, ready, failure and retry. Label `LoadingManager` progress as completed items. Show byte progress from a known transfer total or use an indeterminate indicator. Guard stale completions with a generation token or supported cancellation. Release orphaned results and keep the latest selection visible.
+- **Ownership.** Cache immutable source assets. Clone scenes for independent state and use skeleton-aware cloning for skinned models. Separate eviction from unmount. Keep shared textures alive until their last consumer releases them. Release owned derivatives on eviction after their last consumer. For uploads, enforce size, complexity and external URI policy and handle malformed files.
+- **Optimization.** Budget decoded GPU memory alongside transfer bytes. Compare resizing, simplification and codecs for decode time and fidelity. Verify clips, skins, morphs and metadata after conversion. See the [pipeline reference](references/pipeline.md).
 
-Configure GLTFLoader with the decoders the asset actually requires. Match decoder/transcoder binaries to the installed libraries, resolve their URLs through the build's asset conventions, and detect KTX2 support against the active renderer. Do not assume a compressed file needs only a single network request.
+## Loader revisions
 
-Represent loading, ready, failure, and retry explicitly. Unknown content length calls for indeterminate progress. On navigation or rapid selection, guard stale async completions with a generation token or supported cancellation; release late results that no longer have an owner. A manager's progress percentage is not necessarily download-byte percentage.
+- **r176.** `GLTFLoader` removed WebP and AVIF support detection. Test the encoded textures in target browsers.
+- **r179.** `USDZLoader` was deprecated in favor of `USDLoader`.
+- **r180.** `RGBELoader` became `HDRLoader`. With `RGBMLoader` removed, convert RGBM assets and use `EXRLoader`, `HDRLoader` or `UltraHDRLoader` for the resulting format.
+- **r181.** `KTX2Loader.detectSupportAsync()` was deprecated. With WebGPURenderer, await `renderer.init()` before calling `detectSupport(renderer)`.
+- **r184.** `FBXLoader` converts Z-up to Y-up. Remove redundant rotations. `FileLoader.load()` and `ImageBitmapLoader.load()` stopped returning values. Use callbacks.
+- **r185.** `DRACOLoader.setDecoderConfig()` was deprecated. Convert any `PLYLoader` attributes backed by `Float64Array` to `Float32BufferAttribute` before rendering.
 
-Budget decoded GPU texture memory as well as transfer bytes. Consider resizing, mesh simplification, Meshopt/Draco, and KTX2/Basis individually; compare decode time and visual quality before accepting a pipeline. Preserve required animation, skinning, morph targets, and metadata.
-
-Cache immutable source assets and clone scene instances appropriately; skinned models need skeleton-aware cloning. Define cache eviction separately from component unmount. For user uploads, limit size/complexity, handle external URI policy and malformed files, and revoke object URLs after their consumers finish.
-
-Verify missing decoder files, failed textures, rapid model switching, nested deployment paths, representative animation clips, and memory after repeated replacement.
-
-## API reference
-
-Consult the [official documentation](https://threejs.org/docs/pages/GLTFLoader.html) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+Exercise failures and repeated swaps and check memory across cycles. Check the [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide) and [GLTFLoader API](https://threejs.org/docs/pages/GLTFLoader.html.md) against the installed revision.

@@ -1,22 +1,17 @@
 ---
 name: threejs-geometry
-description: "Create or optimize Three.js BufferGeometry, procedural meshes, instanced objects, and geometry attributes."
+description: "Choose Three.js primitives, BufferGeometry, InstancedMesh or BatchedMesh, and author dimensioned static GLB meshes with Forma."
 ---
 
 # Geometry and Instancing
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
+Use built-in geometry for simple shapes, BufferGeometry for custom topology or runtime edits, and instancing for repeated geometry/material pairs. For authored dimensioned solids, boolean cuts or multipart models, use the [Forma authoring guide](references/forma.md). Load supplied meshes through the project's asset pipeline.
 
-Choose built-in geometry for simple shapes, BufferGeometry for custom topology, and instancing for repeated geometry/material combinations. Keep topology density tied to silhouette and deformation, not arbitrary high segment counts.
+- **Custom topology.** Choose indexed or non-indexed data deliberately. Match attribute counts and triangle winding. Duplicate vertices where UV seams or hard normals require it. Tie tessellation to silhouette and deformation. Recomputing normals leaves UVs and tangents as separate work.
+- **Dynamic data.** Allocate capacity and set usage before first render. Write typed arrays, set `needsUpdate`, and use supported update ranges. Refresh bounds when edits affect culling or picking. Use a collision representation suited to the shape.
+- **Instances.** Use `InstancedMesh` for one geometry/material pair. Culling and sorting operate on the mesh as a whole. Map pick `instanceId` to a stable application ID and verify the intersection field in the installed revision. Flag matrix and color writes, refresh bounds after transforms, and split spatially when a single bound prevents effective culling. Highlight through instance data where possible.
 
-Define indexed versus non-indexed data deliberately. Attribute vertex counts must agree; triangle winding controls front faces. UV seams and hard normals can require duplicated vertices. Recompute normals after topology changes when appropriate; normals alone do not create missing UVs or tangents.
+- **Batches.** Use `BatchedMesh` for multiple geometries with matching attribute layouts and one shared material. Reserve vertex, index and instance capacity. Register each geometry with `addGeometry`, then create placements with `addInstance`. Tune `perObjectFrustumCulled` and `sortObjects`, use `setVisibleAt` and `setColorAt` for individual placements, and call `optimize()` to reclaim gaps after removals. Verify the pick field (`batchId` in r187). r187 fixes sort corruption, draw ranges and leaks. [BatchedMesh](https://threejs.org/docs/pages/BatchedMesh.html.md) · [r187](https://github.com/mrdoob/three.js/releases/tag/r187)
+- **Revision checks.** Match the installed source. `CapsuleGeometry` renamed `length` to `height` in r176. r185 fixed `computeVertexNormals()` attribute counts. Since r186, clone before `toTrianglesDrawMode()` if you need the original index, and await meshoptimizer-based `SimplifyModifier.modify()`. [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide) · [r185](https://github.com/mrdoob/three.js/releases/tag/r185)
 
-For dynamic attributes, allocate capacity up front, choose usage before first rendering, mutate typed arrays, and flag needsUpdate. Use supported update ranges for partial writes. Refresh bounding volumes after changes that invalidate culling or picking. A bounding box is not automatically a precise collision shape.
-
-With InstancedMesh, maintain a stable instance ID to application ID mapping. Update instance matrices/colors and their needsUpdate flags; recompute bounds after instance transforms change. Split large instance sets spatially when one enormous bound defeats culling. Plan selection/highlighting without cloning a material for every instance.
-
-Keep generated geometry ownership explicit, reuse immutable assets, and dispose geometry only when its last consumer releases it. Verify normals under directional lighting, seams under a checker texture, culling at camera edges, and per-instance picking after updates.
-
-## API reference
-
-Consult the [official documentation](https://threejs.org/docs/pages/InstancedMesh.html) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+Share immutable geometry and dispose it after its last consumer. Check winding and normals under directional light, seams with a checker texture, and culling and picking after updates. Match the [InstancedMesh API](https://threejs.org/docs/pages/InstancedMesh.html.md) to the installed Three.js revision.

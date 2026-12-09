@@ -5,20 +5,18 @@ description: "Test Three.js features with browser checks, deterministic visual f
 
 # 3D Testing and Visual QA
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
+Choose observable acceptance checks for the change, such as framing after resize, correct selection, recovery from load failure, or cleanup on navigation. Test pure coordinate transforms, selection mapping, timestep policies, and reducers in isolation when applicable. Use the production build in a browser for GPU integration.
 
-Translate the requested behavior into observable checks: visible subject, correct framing, interaction outcomes, load failure/retry, resize, teardown, and any explicit performance target. Keep test scope proportional to the change.
+For generated code, parse every module with `node --check` or the project build and resolve every import, including named exports, against installed packages using the project's build configuration.
 
-Use unit tests for pure coordinate transforms, selection mapping, timestep policies, and reducers where these are meaningful. A mocked renderer cannot prove pixels render correctly. Run the production build and a browser fixture for GPU integration.
+Seed randomness, fix the camera, viewport, and pixel ratio, and pause or seek animation to a known time. For games, run seeded, fixed-step playtests with scripted input. Wait for asset readiness and a rendered frame before capturing. Collect console and network failures with screenshots.
 
-Make visual fixtures reproducible: seed randomness, fix camera/viewport/pixel ratio, stop or seek animation to a known time, and wait for asset readiness plus a rendered frame. Use a semantic readiness signal, not an arbitrary sleep. Capture console and network failures along with screenshots.
+After renderer initialization, log and assert the actual backend using flags verified in installed source. Distinguish WebGPU from the WebGL2 fallback. Headless CI may select a different backend across runs. [Three.js #33559](https://github.com/mrdoob/three.js/issues/33559)
 
-Use tolerant comparisons for GPU-dependent pixels; avoid treating exact image equality across unrelated drivers as a portable contract. Inspect screenshots for cropping, contrast, shadow defects, text/overlay occlusion, and loading remnants. Scope browser feature expectations to the tested backend.
+Keep visual baselines by installed Three.js revision and backend. On upgrades, review the diffs and re-baseline with a recorded reason.
 
-Exercise repeated navigation, rapid asset changes, hidden-to-visible sizing, touch interaction, reduced motion, unsupported rendering, and the relevant real device/browser. Headless software rendering is not a mobile GPU benchmark.
+Use screenshot tolerances for driver-dependent pixels. Inspect for cropping, contrast, shadow defects, overlay occlusion, and loading remnants. Exercise relevant failure and device states, including rapid asset swaps, hidden-to-visible sizing, touch, reduced motion, and unsupported rendering.
 
-Report checks as passed, failed, or not run with reasons. Do not claim performance, XR hardware support, or assistive-technology behavior from compilation alone.
+Report what passed, failed, or was unavailable and name the actual backend and device. A mock covers application behavior. Mobile performance, XR support, and assistive-technology behavior require their relevant device or runtime evidence.
 
-## API reference
-
-Consult the [official documentation](https://playwright.dev/docs/test-snapshots) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+Check the installed runner against the [Playwright snapshot docs](https://playwright.dev/docs/test-snapshots) when using Playwright.

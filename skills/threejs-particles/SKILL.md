@@ -1,24 +1,16 @@
 ---
 name: threejs-particles
-description: "Build Three.js particle systems, point clouds, large repeated datasets, and CPU or GPU simulations."
+description: "Build Three.js particle systems, point clouds, Gaussian splats, large repeated datasets, and CPU or GPU simulations."
 ---
 
 # Particles and Large Data
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
+Set a count, lifetime, spawn rate, interaction, and device target. Use Points for simple sprites, instanced quads when device point-size limits or appearance require them, and GPU simulation when the workload warrants it. Compare frame time at different render resolutions or sprite sizes to detect transparent overdraw. Choose a sorting or transparency approximation deliberately.
 
-Define particle count, lifetime, spawn rate, interaction, and target devices before choosing Points, instanced geometry, or a GPU simulation. Choose representation based on appearance and measured bottlenecks; many transparent pixels can cost more than many vertices.
+Reuse fixed-capacity buffers and typed-array slots. Track particle IDs independently of slot indices. When a slot is recycled, assign a new ID and invalidate selections of the retired particle. Seed randomness for reproducible checks. Allow for GPU deformation in culling bounds and interaction.
 
-Allocate fixed-capacity buffers, recycle slots, and update typed arrays without per-frame object churn. Use deterministic seeds when reproducibility or visual tests matter. Keep application identifiers independent of reused buffer slots.
+For WebGPU particle simulation, use TSL compute and consult threejs-webgpu. For GPU simulation, define initial state, ping-pong resources, precision, and backend support. Reset state and presentation time together. Limit readbacks and use CPU proxies or deliberate sampling for interaction. For point clouds, stream and cull spatial chunks with detail tied to projected size. Preserve source units and coordinate origins.
 
-Budget point size and transparent overdraw. Point-size limits vary by device; use quads when larger sprites are necessary. Sort or approximate transparency intentionally. For GPU deformation, maintain conservative bounds and matching interaction behavior.
+Match the installed Three.js revision before choosing a splat implementation. Since r186, `GaussianSplat` from `three/addons/objects/GaussianSplat.js` requires WebGPURenderer and supports its `forceWebGL` backend. Use `GaussianSplatPLYLoader` for splat PLY files and verify the exports because names changed during r186. `autoSort` sorts each object independently. Test overlapping splat objects, since global sorting is still open. Budget overdraw and DPR. On WebGLRenderer, use a compatible installed library such as Spark or ask before switching renderers. [r186](https://github.com/mrdoob/three.js/releases/tag/r186) · [GaussianSplat](https://threejs.org/docs/pages/GaussianSplat.html.md) · [PLY loader](https://threejs.org/docs/pages/GaussianSplatPLYLoader.html.md) · [Global sorting](https://github.com/mrdoob/three.js/issues/34256)
 
-For GPU simulation, define ping-pong resources, initial conditions, precision requirements, and backend support. Reset both simulation state and presentation time. Avoid unnecessary readbacks; if CPU interaction is needed, use coarse proxies or a deliberate sampling strategy.
-
-For point-cloud datasets, stream spatial chunks, cull by chunk, and adjust detail to projected size. Preserve coordinate origins and units rather than uploading huge world coordinates blindly.
-
-Verify count changes, maximum lifetime, resizing, reset reproducibility, sustained memory use, mobile fill rate, and fallback behavior without the compute path.
-
-## API reference
-
-Consult the [official documentation](https://threejs.org/docs/pages/Points.html) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+Check max count and lifetime, resize, reproducible reset, sustained memory, mobile fill rate, and any promised fallback without compute. Check [Points](https://threejs.org/docs/pages/Points.html.md) and backend APIs against the installed revision.

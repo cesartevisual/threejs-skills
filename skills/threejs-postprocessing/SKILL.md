@@ -5,18 +5,19 @@ description: "Add or debug Three.js bloom, antialiasing, ambient occlusion, dept
 
 # Postprocessing Pipelines
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
+Identify the active renderer, pipeline, and installed revision before adding a pass. The Three.js addon `EffectComposer` and pmndrs `postprocessing` / `@react-three/postprocessing` require WebGLRenderer. WebGPURenderer uses a node pipeline with `pass()` and `RenderPipeline` (called `PostProcessing` before r183 where available). Give one pipeline ownership of frame rendering and compare its output with direct rendering. [EffectComposer API](https://threejs.org/docs/pages/EffectComposer.html.md) · [RenderPipeline API](https://threejs.org/docs/pages/RenderPipeline.html.md)
 
-Identify the existing renderer and composer family before adding passes. Three.js WebGL EffectComposer, pmndrs postprocessing, and WebGPU node pipelines have different contracts. Choose one coherent pipeline for the requested backend.
+Reuse the scene pass's depth for later effects. Check the installed `PassNode` for `getTextureNode('depth')`, `getViewZNode()`, or `getLinearDepthNode()`, according to the effect's expected depth representation. [PassNode API](https://threejs.org/docs/pages/PassNode.html.md) · [Depth reuse discussion](https://github.com/mrdoob/three.js/issues/33062)
 
-Write down the render order, intermediate color space, target precision, depth requirements, alpha behavior, and final display conversion. Apply tone mapping/output conversion once in the appropriate place. Compare against direct rendering before stacking effects.
+Check node changes against the installed revision. [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide) · [r186 release notes](https://github.com/mrdoob/three.js/releases/tag/r186)
 
-Use HDR scene values and a deliberate threshold for selective bloom. Avoid making the entire interface glow to disguise weak lighting. Depth-dependent effects need compatible depth data and sensible camera planes. Antialiasing must fit the final composition rather than assuming canvas MSAA smooths offscreen targets.
+- r179 replaced `TRAAPassNode` with `TRAANode` and changed setup. r180 changed the `DepthOfFieldNode` API. Check the matching tagged examples.
+- r181 renamed `PassNode.setResolution()` to `setResolutionScale()` and moved GTAO output to `.r`.
+- r185 made GTAO darker and wider. Recheck radius and scale. `AnamorphicNode` was removed in favor of bloom.
+- r186 changed GTAO's distance model. `distanceExponent` and `distanceFallOff` no longer affect it. Fullscreen passes skip MSAA from r186.
 
-Resize all passes and targets with viewport and quality changes. Budget full-resolution targets and reduce effect resolution or disable expensive passes on weaker devices. Preserve HTML readability and transparent-canvas composition if the design uses it.
+Trace pass order, intermediate color space, precision, depth, and alpha. Apply tone mapping and display conversion once at the output boundary. Fix texture color-space tagging at the source. Use HDR values and an explicit threshold for selective bloom, compatible depth targets and camera planes for depth effects, and antialiasing that covers offscreen composition.
 
-Dispose owned passes and render targets, including replacement pipelines. Verify disabled/enabled comparison, bright and dark content, alpha edges, resize, and effect cost on the target device. Keep effect tuning separate from fixing incorrectly tagged textures.
+Resize owned passes and targets with viewport and quality changes. Budget full-resolution targets, scale expensive effects where needed, and dispose owned passes and targets when replacing the pipeline.
 
-## API reference
-
-Consult the [official documentation](https://threejs.org/docs/pages/EffectComposer.html) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+Compare effects enabled and disabled on a target device. Check bright and dark subjects, alpha edges, transparent canvas composition, HTML readability, resize, and frame cost.

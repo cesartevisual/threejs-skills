@@ -5,20 +5,11 @@ description: "Build Three.js product viewers with material variants, camera pres
 
 # Product Viewers and Configurators
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
+Map product option IDs to named meshes, materials or variants after inspecting model units and anchors. Keep price and availability in the application data layer. Represent selection, availability, reset and requested URL state in semantic HTML controls and summaries.
 
-Inspect the model's mesh/material names, units, variant structure, camera targets, and business options. Define a stable mapping from product choices to render changes rather than coupling UI labels to arbitrary mesh array positions.
+- **Options.** Edit instance-owned materials and share immutable textures. Accept async results only for the current choice and release stale assets. Check option combinations, rapid switching, failed assets and restored links as applicable.
+- **Views.** Fit camera presets in wide and narrow layouts. Constrain orbit and zoom for useful framing, add reset and allow users to exit a drag. Anchor hotspots to stable model points and handle occlusion and behind-camera positions. Verify on mobile and under controlled lighting.
+- **Capture.** Render at export dimensions and restore camera and renderer state afterward. Capture immediately or use a render target and readback. Check cross-origin content, overlay inclusion and framing. Confirm viewport, scissor and pixel-ratio math against the installed revision and backend. Since r186, `ArrayCamera` sub-camera viewports use target pixels on explicit render targets. From r187, WebGLRenderer stops scaling `setViewport()` and `setScissor()` by pixel ratio while a target is bound. Verify the exported pixel dimensions.
+- **Appearance after upgrades.** Record the installed revision and backend. Re-baseline matched reference renders per Three.js revision and record the reason for each accepted visual change. Check PBR in r181 and r186, `RoomEnvironment` in r183, environment rotation in r184 and PMREM in r187.
 
-Build a state model for selected options, availability, reset, and any URL persistence. Keep price/availability authority in the existing application data layer. Do not infer commercial facts from the model. Provide equivalent semantic HTML controls and selected-value summaries.
-
-Apply variants to instance-owned material state while sharing immutable textures safely. Guard async texture/model switches against stale completion. Frame each preset for both wide and narrow layouts; constrain orbit/zoom only enough to keep the subject useful.
-
-Place hotspots using stable anchors and handle occlusion/behind-camera states. Give users a reset view and a clear escape from dragging. Match materials under controlled lighting before adding dramatic effects that obscure product details.
-
-For screenshots, render explicitly at the capture size and restore renderer/camera state afterward. Capture immediately after rendering or use a suitable target/readback pipeline; preserveDrawingBuffer is not universally required. Handle cross-origin restrictions and decide whether HTML overlays belong in the export.
-
-Verify all valid option combinations or representative boundary combinations, rapid switching, reset, deep links, export framing, mobile controls, and failed assets.
-
-## API reference
-
-Consult the [official documentation](https://threejs.org/docs/pages/WebGLRenderer.html) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+[WebGLRenderer API](https://threejs.org/docs/pages/WebGLRenderer.html.md) · [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide) · [r186 notes](https://github.com/mrdoob/three.js/releases/tag/r186)

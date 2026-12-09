@@ -2,7 +2,7 @@
 
 # Three.js Skills
 
-Community-maintained AI skills for [Three.js](https://threejs.org/). Help coding agents build scenes, load models, write shaders, integrate React Three Fiber, and handle performance, accessibility, and delivery.
+Community-maintained AI skills for [Three.js](https://threejs.org/). Help coding agents build scenes and games, load models, write shaders and TSL, integrate React Three Fiber, and handle upgrades, performance, accessibility, and delivery.
 
 Uses the [Agent Skills](https://agentskills.io/) format. Install with the [skills CLI](https://github.com/vercel-labs/skills) for Claude Code, Cursor, Codex, and other supported agents. This project is independent of the Three.js maintainers.
 
@@ -52,7 +52,9 @@ Follow the existing stack. Add orbit/reset controls, loading states,
 and keyboard-accessible options. Verify the result in a browser.
 ```
 
-Start with `threejs-web` for a complete experience, `threejs-r3f` for React, or `threejs-debugging` for an existing problem. In Claude Code use `/threejs-web`; in Codex CLI/IDE mention `$threejs-web`.
+Start with `threejs-web` for a complete experience. For a focused task, name the relevant skill directly. For example, use `threejs-scene` to fix model clipping when a sidebar opens, or use `threejs-assets` to load an existing GLB. Use `threejs-upgrade` to move a pinned r170 project to r187 and clear deprecation warnings. For CSS beside an untouched canvas, use the project's normal CSS workflow. In Claude Code use `/threejs-web`, and in Codex CLI or IDE mention `$threejs-web`.
+
+To author a dimensioned two-part bench stop with a through-hole, use `threejs-geometry` and load the resulting GLB through the project's existing loader. The example covers parts, materials, scale and axes. [Forma authoring guide](skills/threejs-geometry/references/forma.md)
 
 ## Skills
 
@@ -60,7 +62,7 @@ Start with `threejs-web` for a complete experience, `threejs-r3f` for React, or 
 | --- | --- |
 | [threejs-web](skills/threejs-web/SKILL.md) | Three.js Web Projects |
 | [threejs-scene](skills/threejs-scene/SKILL.md) | Scenes, Cameras, and Math |
-| [threejs-geometry](skills/threejs-geometry/SKILL.md) | Geometry and Instancing |
+| [threejs-geometry](skills/threejs-geometry/SKILL.md) | Geometry, instancing, and [Forma mesh authoring](skills/threejs-geometry/references/forma.md) |
 | [threejs-materials](skills/threejs-materials/SKILL.md) | Materials and Textures |
 | [threejs-lighting](skills/threejs-lighting/SKILL.md) | Lighting and Shadows |
 | [threejs-assets](skills/threejs-assets/SKILL.md) | Asset Loading and Optimization |
@@ -71,21 +73,23 @@ Start with `threejs-web` for a complete experience, `threejs-r3f` for React, or 
 | [threejs-postprocessing](skills/threejs-postprocessing/SKILL.md) | Postprocessing Pipelines |
 | [threejs-r3f](skills/threejs-r3f/SKILL.md) | React Three Fiber and Drei |
 | [threejs-physics](skills/threejs-physics/SKILL.md) | Physics Integration |
-| [threejs-particles](skills/threejs-particles/SKILL.md) | Particles and Large Data |
+| [threejs-particles](skills/threejs-particles/SKILL.md) | Particles, Gaussian Splats, and Large Data |
 | [threejs-html](skills/threejs-html/SKILL.md) | Web and Framework Integration |
 | [threejs-accessibility](skills/threejs-accessibility/SKILL.md) | Accessible 3D Experiences |
 | [threejs-performance](skills/threejs-performance/SKILL.md) | Performance and Memory |
 | [threejs-debugging](skills/threejs-debugging/SKILL.md) | Rendering Diagnostics |
 | [threejs-testing](skills/threejs-testing/SKILL.md) | 3D Testing and Visual QA |
 | [threejs-deployment](skills/threejs-deployment/SKILL.md) | Build and Delivery |
+| [threejs-upgrade](skills/threejs-upgrade/SKILL.md) | Revision Upgrades and Deprecations |
 | [threejs-xr](skills/threejs-xr/SKILL.md) | WebXR |
 | [threejs-audio](skills/threejs-audio/SKILL.md) | Spatial Audio |
-| [threejs-spatial-data](skills/threejs-spatial-data/SKILL.md) | BIM, GIS, and Large Coordinates |
+| [threejs-spatial-data](skills/threejs-spatial-data/SKILL.md) | BIM, GIS, 3D Tiles, and Large Coordinates |
 | [threejs-product-viewer](skills/threejs-product-viewer/SKILL.md) | Product Viewers and Configurators |
+| [threejs-game](skills/threejs-game/SKILL.md) | Games and Playable Characters |
 
 ## For agents
 
-Use the project's installed versions and existing framework. Read only the skills relevant to the request. Keep rendering ownership, asset cleanup, responsive sizing, and accessible HTML controls explicit. Report browser/device checks that could not be performed.
+Use the project's installed versions and existing framework. Check the installed Three.js revision before using version-sensitive APIs because the online docs describe the latest release. Read only the skills relevant to the request. Keep rendering ownership, asset cleanup, responsive sizing, and accessible HTML controls explicit. Report browser/device checks that could not be performed.
 
 ## Demo
 

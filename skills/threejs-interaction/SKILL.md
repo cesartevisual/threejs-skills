@@ -1,13 +1,11 @@
 ---
 name: threejs-interaction
-description: "Implement Three.js pointer picking, orbit controls, object dragging, selection, and synchronized HTML controls."
+description: "Implement Three.js pointer picking, orbit, first-person and follow cameras, pointer lock, gamepad and touch input, object dragging, selection, and synchronized HTML controls."
 ---
 
 # Picking and Controls
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
-
-Choose controls based on the task and preserve ordinary page scrolling outside the interactive area. Define pointer, touch, keyboard, and HTML equivalents for important actions. Keep selection in application state keyed by stable IDs rather than temporary mesh indices alone.
+Check installed Three.js APIs first. Choose the gesture owner and preserve page scrolling outside the viewer. Route equivalent pointer, touch, keyboard, and HTML actions to shared application state. Key selection by stable IDs and resolve instance indices against current data.
 
 Convert client coordinates using the actual event viewport rectangle: x = 2 * (clientX - left) / width - 1; y = 1 - 2 * (clientY - top) / height. For scissored views use that view's rectangle. Ignore zero-sized views. Raycast only relevant roots/layers and account for descendants, instance IDs, and front/back-face behavior.
 
@@ -15,8 +13,12 @@ Distinguish a click from a drag using travel thresholds. Use pointer capture whe
 
 For drag planes and transform gizmos, convert world results into the object's parent space. Scale constraints and hit tolerances to the use case. Visible shader deformation may not match CPU raycasting; use proxy geometry or another picking method when needed.
 
-Throttle expensive hover work to rendered frames, reuse allocations, and dispose controls/listeners. Verify an offset canvas, touch cancellation, nested transforms, occlusion, keyboard selection, and selecting an instance after list updates.
+Map keyboard, gamepad, touch, and pointer input to named actions sampled once per update. Poll `navigator.getGamepads()`, handle connect/disconnect, and apply dead zones. Clear stale input on blur or disconnect. Scope `touch-action: none` to the touch-stick area. [Gamepad API](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API)
 
-## API reference
+Request pointer lock from a user gesture with `PointerLockControls` or the browser API. Handle `pointerlockchange` and `pointerlockerror`, let Escape release the lock, and offer drag-to-look. r184 changed `FirstPersonControls` interaction and mobile support. [Pointer lock](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_Lock_API) · [Controls](https://threejs.org/docs/pages/PointerLockControls.html.md) · [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide#183--184)
 
-Consult the [official documentation](https://threejs.org/docs/pages/Raycaster.html) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+Damp a third-person follow camera with a frame-independent factor such as `1 - Math.exp(-rate * delta)`. Raycast from the target to the desired camera position and pull the camera in before obstructions. Use an installed BVH such as [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) for dense-mesh raycasts and shape queries.
+
+Throttle expensive hover work to rendered frames, reuse allocations, and dispose controls and listeners. Check picking in an offset view, instance selection after list updates, and drag recovery after touch cancellation. For transformed objects, verify movement under the actual parent transform.
+
+[Raycaster API](https://threejs.org/docs/pages/Raycaster.html.md)

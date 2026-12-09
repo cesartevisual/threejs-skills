@@ -1,24 +1,22 @@
 ---
 name: threejs-r3f
-description: "Build or fix React Three Fiber scenes, Drei helpers, Suspense loading, events, and React lifecycle integration."
+description: "Build or fix React Three Fiber scenes, Drei helpers, Suspense loading, events, React lifecycle, and Fiber 9 or 10 renderer setup (WebGPU or /legacy)."
 ---
 
 # React Three Fiber and Drei
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
-
-Inspect React, react-dom, Fiber, Drei, and Three.js versions and peer dependencies together. Match the reconciler to React; do not assume every Fiber major supports every React major. Read helper APIs from the installed Drei version.
+Read the installed Fiber and React majors and companion versions. Verify peer ranges and follow the matching [renderer instructions](references/renderers.md). Fiber 9 defaults to WebGLRenderer. Fiber 10 beta.1 defaults to WebGPURenderer and uses `@react-three/fiber/legacy` for WebGLRenderer. Audit every WebGL-only dependency before keeping the WebGPU entry. Preserve installed versions and entries unless the user requests a change.
 
 Let Canvas own the renderer and loop unless an intentional custom integration requires otherwise. Use Fiber hooks within Canvas descendants. Keep browser-only canvas code behind the framework's client boundary; preserve server-rendered product content outside it.
 
 Use declarative scene ownership and refs for continuous mutations in useFrame. Avoid React setState for per-frame motion; reserve state for meaningful UI transitions. Memoize expensive imperative resources when needed, with explicit release rules. Hook selectors reduce irrelevant subscriptions but do not make nested mutable Three.js values reactive.
 
-Place appropriate Suspense and error boundaries around async content. Loader caches may share geometry, textures, and materials; do not mutate or dispose shared entries as if they were instance-owned. Primitives and externally supplied resources need explicit lifecycle handling. Clone scene instances, and use skeleton-aware clones for skinned models.
+Wrap async content in Suspense and error boundaries. Loader caches may share geometry, textures, and materials; do not mutate or dispose shared entries as if they were instance-owned. Primitives and externally supplied resources need explicit lifecycle handling. Clone scene instances, and use skeleton-aware clones for skinned models.
 
-Use demand rendering for mostly static scenes only when all imperative changes and ongoing damping trigger invalidation. Inspect Drei helper behavior before adding a duplicate loop or control update. Positive useFrame priority takes over rendering; account for who renders afterward.
+Use demand rendering for mostly static scenes only when all imperative changes and ongoing damping trigger invalidation. Inspect Drei helper behavior before adding a duplicate loop or control update. A positive useFrame priority takes over rendering. Identify the callback that renders each frame. On Fiber 10 alphas, one `frameloop="demand"` canvas could freeze the others. Check each canvas independently. [Fiber #3852](https://github.com/pmndrs/react-three-fiber/issues/3852)
 
-Test Strict Mode mounting, route transitions, rapid asset switching, loading failure, pointer propagation through overlapping meshes, and an idle demand-rendered scene. Keep equivalent HTML actions available.
+Keep Strict Mode enabled and check remount ownership and React Refresh. Before Fiber 10 beta.1, Refresh could retain unmounted roots. Confirm the resolved version. Cancel pending work at unmount and guard `RigidBody` callbacks by mount lifetime. In Rapier 2.2.0, calling a stale ref can panic the WASM world. [Fiber beta.1 notes](https://github.com/pmndrs/react-three-fiber/releases/tag/v10.0.0-beta.1) · [Rapier #780](https://github.com/pmndrs/react-three-rapier/issues/780)
 
-## API reference
+For loading, try rapid switches and a failed load. For events, check propagation across overlapping meshes and equivalent HTML actions. For demand rendering, verify idle frames stop and imperative changes wake rendering.
 
-Consult the [official documentation](https://r3f.docs.pmnd.rs/) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+Check installed Fiber and Drei types and source alongside the [official documentation](https://r3f.docs.pmnd.rs/).

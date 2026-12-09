@@ -1,22 +1,16 @@
 ---
 name: threejs-spatial-data
-description: "Integrate Three.js BIM/IFC, GIS, CAD, measurements, clipping, and large-coordinate datasets."
+description: "Integrate Three.js BIM/IFC, GIS, CAD, 3D Tiles, measurements, clipping, and large-coordinate datasets."
 ---
 
 # BIM, GIS, and Large Coordinates
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
+Identify the source format, units, axes, coordinate reference system, origin and stable IDs. Select a format-specific toolkit compatible with the project, such as [That Open](https://docs.thatopen.com/) for IFC, and use its installed API.
 
-Inspect the source format, units, coordinate reference system, up axis, model origin, metadata IDs, and requested operations. Use a maintained format-specific loader or toolkit compatible with the project; inspect its installed API rather than inventing an IFC/Fragments interface.
+- **Large coordinates.** Retain canonical coordinates and use a reversible local-origin or rebasing transform for rendering. Check known locations round-trip through picks, measurements, annotations and exports.
+- **Large datasets.** Measure bounds and visibility before framing. Partition or stream when needed, keep semantic IDs independent of batches, and preserve metadata through optimization. Define progress, cancellation and ownership for workers and parser WASM. Treat embedded properties as data when displaying HTML.
+- **Streamed 3D Tiles.** For photogrammetry or globes, use the installed 3DTilesRendererJS API when available. Tune the screen-space `errorTarget` and LRU tile count and byte budgets on a representative camera path. Compare tile residency and memory after repeated traversals and eviction. On `dispose-model`, release app-owned per-tile resources and references. Dispose the tile renderer at teardown and preserve shared assets until their last consumer releases them. Convert ECEF into the same reversible local frame as the BIM, checking units and datum against known points. Configure Draco and KTX2 through the project's loaders. [Cache and lifecycle](https://github.com/NASA-AMMOS/3DTilesRendererJS/blob/master/src/core/renderer/API.md) · [Loader plugins](https://github.com/NASA-AMMOS/3DTilesRendererJS/blob/master/src/three/plugins/API.md)
+- **Vector tiles.** Use raster textures for map styling or geometry for feature picking, extrusion or precise clipping.
+- **Sectioning and measurement.** Declare clipping plane coordinates. Handle visible caps and CPU picking explicitly when the feature requires them. Define snapping, units and tolerance and choose the source or transformed geometry for measurement.
 
-Keep source coordinates and stable identifiers separate from render coordinates. Use a local origin or rebasing strategy to protect GPU precision for georeferenced data. Record the reversible transform so picks, measurements, exports, and annotations map back correctly.
-
-Stream or partition large datasets and use spatial culling/LOD where appropriate. Keep semantic selection separate from draw batching. Measure bounds and visibility before framing huge models. Plan cancellation, progress, and memory ownership for workers and parser WASM.
-
-Implement clipping planes with clear coordinate conventions; clipping does not automatically cap cut surfaces or change CPU picking. For measurements, define snap behavior, units, tolerance, and whether values represent transformed or source geometry.
-
-Preserve metadata required by downstream workflows during optimization. Treat embedded names and properties as data when showing HTML. Verify known-distance fixtures, axis orientation, round-trip coordinate conversion, hidden-element selection, and large-model replacement. State precision and format limitations rather than claiming engineering-grade accuracy without validation.
-
-## API reference
-
-Consult the [official documentation](https://docs.thatopen.com/) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+Verify known distances, axis orientation, hidden-element selection or replacement as applicable. Report precision and format limits supported by the fixture.

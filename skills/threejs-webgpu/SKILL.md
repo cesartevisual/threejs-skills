@@ -1,24 +1,20 @@
 ---
 name: threejs-webgpu
-description: "Build or migrate Three.js WebGPURenderer, TSL node materials, and GPU compute features."
+description: "Build or migrate Three.js WebGPURenderer, TSL node materials, GLSL-to-TSL ports, GPU compute, and WebGPU parity or first-frame issues."
 ---
 
 # WebGPU and TSL
 
-Use the project's installed versions and existing architecture. These instructions supplement the user's task; they do not authorize unrelated changes or external actions.
+Check the installed Three.js revision, exports, and feature support first. Keep WebGLRenderer unless the project needs TSL, node materials, compute, or RenderPipeline, or the user requests WebGPU. Use consistent imports. Library code supporting both renderer classes can branch on `renderer.isWebGPURenderer`. Inspect the active backend separately.
 
-Check the installed Three.js exports and matching renderer/TSL documentation first. These APIs evolve quickly; use the project's pinned revision rather than mixing current snippets into an older install.
+Since r181, synchronous `render()` and `compute()` require initialization. `setAnimationLoop()` initializes before its callback. Otherwise `await renderer.init()` before on-demand rendering, `hasFeature()`, or `KTX2Loader.detectSupport()`. See the [migration reference](references/migration.md) for imports, async deprecations, GLSL ports, compute, and composer replacements.
 
-List required features and backend constraints. WebGPURenderer can use a WebGL backend when supported, but backend selection does not guarantee every compute or effect feature works on both. Test the actual selected backend. Do not replace a working WebGLRenderer unless the requested feature or migration warrants it.
+Set `scene.environment` first, then `await renderer.compileAsync(scene, camera)` before revealing the scene if the installed revision exposes it. Update uniform values in place. Map presence, `side`, and material features affect pipeline variants. Measure texture swaps because they triggered recompiles on some revisions. [First-frame stalls](https://github.com/mrdoob/three.js/issues/33685) · [Material initialization](https://github.com/mrdoob/three.js/issues/33821) · [Texture swaps](https://github.com/mrdoob/three.js/issues/34393)
 
-Follow the revision's asynchronous initialization contract before rendering or capability-dependent setup. Handle initialization failure and unsupported devices with an explicit fallback state. Keep imports consistent with the renderer build to avoid duplicate class/module instances.
+Compare appearance per backend. Recheck shadow bias after r183, which reduced the bias needed. For r185 premultiplied-alpha changes, use an opaque background or clear color unless compositing over HTML. Compare environment reflections after the r187 PMREM cube-target change. [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide)
 
-Express materials through supported node/TSL mechanisms. Port custom GLSL, shader patches, and composer effects intentionally; they are not automatically compatible. For compute, define storage layouts, bounds checks, dispatch sizes, synchronization, and readback frequency. Avoid per-frame CPU readback when data can stay on the GPU.
+Since r185, check console WGSL diagnostics. For private-address-space pipeline errors, reduce per-material variables or lights. For many lights, check the r185 `ClusteredLighting` addon and `renderer.lighting`. [r185 diagnostics](https://github.com/mrdoob/three.js/blob/r185/src/renderers/webgpu/utils/WebGPUPipelineUtils.js) · [Pipeline limit](https://github.com/mrdoob/three.js/issues/34672) · [r185 ClusteredLighting](https://github.com/mrdoob/three.js/blob/r185/examples/jsm/lighting/ClusteredLighting.js)
 
-Manage compute buffers, render targets, and backend device loss according to current APIs. Avoid unbounded workload retries after initialization failure.
+For compute, check storage layout, dispatch bounds, and synchronization. Keep data on the GPU and budget readbacks. Track buffer and target ownership. Handle device loss or initialization failure with bounded recovery and an explicit fallback. Since r186, await `renderer.dispose()` before remounting or recreating during HMR. On r186, first await any pending `renderer.init()`; r187 waits for it inside `dispose()`. Verify release of renderer-owned devices and leave caller-supplied devices to their owner. [r186 release notes](https://github.com/mrdoob/three.js/releases/tag/r186) · [r186 backend disposal](https://github.com/mrdoob/three.js/blob/r186/src/renderers/webgpu/WebGPUBackend.js)
 
-Verify on the requested WebGPU device/browser and any promised fallback backend. Report backend and feature results separately; a browser exposing navigator.gpu is not proof that this scene rendered successfully.
-
-## API reference
-
-Consult the [official documentation](https://threejs.org/docs/pages/WebGPURenderer.html) for exact signatures and revision-specific behavior. If documentation access is unavailable, inspect installed types/source and state any remaining uncertainty.
+Exercise the requested device and each promised fallback with that backend selected. Record unavailable features and observed parity. `navigator.gpu` only establishes API availability. [Renderer choice](https://threejs.org/docs/llms.txt) · [WebGPURenderer API](https://threejs.org/docs/pages/WebGPURenderer.html.md)
