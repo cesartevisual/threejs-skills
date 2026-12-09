@@ -46,3 +46,19 @@ What ran:
   - "Fix cropping when a sidebar opens…" as a debugging routing review.
 
 What did not run: browser rendering, any GPU or device (including WebGPU on real hardware and Android), XR headsets, assistive technology, Fiber 10 beta builds, and the other new evaluation rows.
+
+## Full installation from GitHub `main`
+
+Skills CLI 1.10.1 installed all 26 skills from the public default branch (`48bf445`) into a separate fresh temporary project for each agent. The install command was:
+
+```sh
+CI=1 npx --yes skills@1.10.1 add cesartevisual/threejs-skills --agent "$agent" --skill '*' --copy -y
+```
+
+| Agent | Install directory reported by the CLI | Result |
+| --- | --- | --- |
+| Claude Code (`claude-code`) | `.claude/skills/` | All 26 skills and bundled references matched |
+| Cursor (`cursor`) | `.agents/skills/` | All 26 skills and bundled references matched |
+| Codex (`codex`) | `.agents/skills/` | All 26 skills and bundled references matched |
+
+For each agent, `diff -qr` found no differences between the installed skill tree and the local `skills/` source, including bundled references. This verifies file installation, not skill invocation inside each agent.
