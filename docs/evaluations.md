@@ -31,3 +31,9 @@ Expand skill names with `threejs-`. Record host/model version, fixture commit, p
 Use `threejs-geometry` and its [Forma guide](../skills/threejs-geometry/references/forma.md). Use `threejs-assets` if the loader needs changes. Export both watertight named parts from a millimetre, Z-up source. Expect a 120 × 72 × 8 mm plate with a through-hole and a 32 × 40 × 22 mm block on top. The loaded GLB should occupy 0.120 × 0.030 × 0.072 m in XYZ order with Y up. Verify the hole at X = −0.037 m and Z = −0.010 m, and verify that `mount_plate` uses `graphite` and `stop_block` uses `amber` in the loaded scene. In the viewer, check appearance and selection of both parts.
 
 A supplied GLB with the same contract can start at the loader. If Forma is unavailable, use the project's existing authoring pipeline or native Three.js geometry where it can express the shape. Use the studio preview to check the authored shape. Exercise rendering and selection in the browser.
+
+## Re-export an interactive Blender asset
+
+“Replace the existing GLB of a desk lamp with a new Blender export. Keep the shade selectable and preserve the hinge and the open and close animations.”
+
+Use a lamp with a 0.40 m base-to-top height in its closed pose, a shade that rotates about an off-center hinge, and nodes and clips named `Shade`, `Open` and `Close`. Use [threejs-assets](../skills/threejs-assets/SKILL.md) with its Blender handoff checklist and the existing viewer. Compare the raw and optimized GLBs in the same viewer. Check bounds with a 0.01 m tolerance in the closed pose, select the shade, play both clips and check that the shade rotates about the hinge. A file that passes glTF validation but pivots around its center, loses an identifier, or exceeds the size budget has failed the handoff.

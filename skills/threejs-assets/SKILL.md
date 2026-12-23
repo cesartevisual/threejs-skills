@@ -1,12 +1,13 @@
 ---
 name: threejs-assets
-description: "Load, validate, compress, cache, and release glTF models, textures, HDR environments, decoder assets, and user-supplied 3D files, including glTF-Transform optimization."
+description: "Load, validate, compress, cache, and release glTF models, textures, HDR environments, decoder assets, and user-supplied 3D files, including Blender-to-GLB handoffs and glTF-Transform optimization."
 ---
 
 # Asset Loading and Optimization
 
 Check the installed Three.js revision and inspect source format, units, dimensions, names, clips, textures, provenance and transfer size. Preserve source files and application identifiers. glTF uses meters. Check Blender's unit scale and applied transforms before export. See the [Blender scale discussion](https://discourse.threejs.org/t/scale-in-blender-and-three-js/93445).
 
+- **Blender handoff.** When authoring or re-exporting a Blender asset for the web, use the [Blender-to-Three.js checklist](references/blender-handoff.md) to preserve pivots, node names, animation clips and material intent. Verify the raw GLB in the target loader before optimizing.
 - **Loading failures.** Match decoders to installed libraries and check responses under the deployed base path. Check `response.ok` on manual fetches. Pass `onError` to `load()` or catch `loadAsync()` failures. Revoke object URLs in `finally` after loading settles.
 - **Switching assets.** Expose loading, ready, failure and retry. Label `LoadingManager` progress as completed items. Show byte progress from a known transfer total or use an indeterminate indicator. Guard stale completions with a generation token or supported cancellation. Release orphaned results and keep the latest selection visible.
 - **Ownership.** Cache immutable source assets. Clone scenes for independent state and use skeleton-aware cloning for skinned models. Separate eviction from unmount. Keep shared textures alive until their last consumer releases them. Release owned derivatives on eviction after their last consumer. For uploads, enforce size, complexity and external URI policy and handle malformed files.

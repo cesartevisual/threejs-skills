@@ -54,6 +54,8 @@ and keyboard-accessible options. Verify the result in a browser.
 
 Start with `threejs-web` for a complete experience. For a focused task, name the relevant skill directly. For example, use `threejs-scene` to fix model clipping when a sidebar opens, or use `threejs-assets` to load an existing GLB. Use `threejs-upgrade` to move a pinned r170 project to r187 and clear deprecation warnings. For CSS beside an untouched canvas, use the project's normal CSS workflow. In Claude Code use `/threejs-web`, and in Codex CLI or IDE mention `$threejs-web`.
 
+For a Blender asset that needs to survive re-export, use `threejs-assets` to verify the GLB in the target viewer before compression. [Blender handoff checklist](skills/threejs-assets/references/blender-handoff.md)
+
 To author a dimensioned two-part bench stop with a through-hole, use `threejs-geometry` and load the resulting GLB through the project's existing loader. The example covers parts, materials, scale and axes. [Forma authoring guide](skills/threejs-geometry/references/forma.md)
 
 ## Skills
